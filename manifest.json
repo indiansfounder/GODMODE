@@ -1,0 +1,40 @@
+import { AppState } from './types';
+
+export const defaultState: AppState = {
+  primaryObjective: 'Digital ocean for joinindians',
+  tasks: [
+    { id: 't1', text: 'Deep work: Awaaz prototype', done: false, lane: 'Discipline' },
+    { id: 't2', text: 'Gym or 8K steps', done: false, lane: 'Body' },
+    { id: 't3', text: 'One brand pitch / network move', done: false, lane: 'Network' }
+  ],
+  accounts: [
+    { id: 'a1', handle: '@indians', followers: 9000000, color: '#ff8800', posted: false, lastPost: 'Never' },
+    { id: 'a2', handle: 'humusfamily', followers: 14000000, color: '#00ccff', posted: false, lastPost: 'Never' },
+    { id: 'a3', handle: 'indiansinfinance', followers: 7500000, color: '#32cd32', posted: false, lastPost: 'Never' },
+    { id: 'a4', handle: 'picsorry', followers: 1400000, color: '#a78bfa', posted: false, lastPost: 'Never' },
+    { id: 'a5', handle: 'indiansinpolitics', followers: 758000, color: '#ff3b6b', posted: false, lastPost: 'Never' }
+  ],
+  deals: [],
+  projects: [
+    { id: 'p1', name: 'Awaaz India', desc: 'Politician ratings / heatmaps', progress: 15, sprint: 'Lock v1 civic loop', accent: 'orange', punch: [] },
+    { id: 'p2', name: 'Narad AI', desc: 'Automated news digest', progress: 80, sprint: 'Make alpha reliable', accent: 'cyan', punch: [] }
+  ],
+  water: Array.from({ length: 16 }, () => false),
+  supplements: [
+    { id: 's1', text: 'Creatine', done: false, lane: 'Body' },
+    { id: 's2', text: 'Vitamin D', done: false, lane: 'Body' },
+    { id: 's3', text: 'Protein target', done: false, lane: 'Body' }
+  ],
+  calories: 0,
+  protein: 0,
+  apiKey: '',
+  promises: [],
+  conflicts: [],
+  piggyCells: Array.from({ length: 100 }, () => false),
+  burnItems: [
+    { id: 'b1', name: 'Claude Pro', amount: 2021 },
+    { id: 'b2', name: 'Google AI 5TB', amount: 16 },
+    { id: 'b3', name: 'Jio Premium', amount: 46 }
+  ],
+  pin: ''
+};
