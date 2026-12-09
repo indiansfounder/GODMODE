@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import "@daylab/console-ui/styles.css";
+
+/* Tailwind v4 skips node_modules when scanning, so point it at the shared UI source. */
+@source "../../../../../packages/console-ui/src";
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  user-select: none;
+}
+
+/* Frameless window: the chassis header is the drag handle. */
+.drag { -webkit-app-region: drag; }
+.no-drag { -webkit-app-region: no-drag; }

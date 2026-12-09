@@ -1,0 +1,505 @@
+/*
+ * Day Lab console design system.
+ *
+ * Load order in the app entry CSS:
+ *   @import "tailwindcss";
+ *   @import "@daylab/console-ui/styles.css";
+ *
+ * Three layers:
+ *   1. @theme      design tokens (become Tailwind utilities: bg-putty-200, text-phosphor, font-lcd ...)
+ *   2. @utility    single purpose material utilities (material-putty, material-brushed, emboss ...)
+ *   3. components  composed hardware parts (.dl-screen, .dl-toggle, .dl-button ...)
+ *
+ * Every part is lit from the top left. Keep that consistent or the 3D illusion breaks.
+ */
+
+@import "@fontsource/vt323/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/700.css";
+
+@font-face {
+  font-family: "DSEG7";
+  src: url("../fonts/DSEG7Classic-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: block;
+}
+
+/* ───────────────────────── 1. Tokens ───────────────────────── */
+
+@theme {
+  /* Chassis plastic: warm lab putty, like 80s instrument housings */
+  --color-putty-50: #f4f0e6;
+  --color-putty-100: #e9e3d4;
+  --color-putty-200: #dad2bf;
+  --color-putty-300: #c6bca5;
+  --color-putty-400: #a89d84;
+  --color-putty-500: #857b65;
+  --color-putty-600: #645c4b;
+
+  /* Metal */
+  --color-steel-50: #f3f5f7;
+  --color-steel-100: #dde2e7;
+  --color-steel-200: #c2c9d1;
+  --color-steel-300: #9ea7b2;
+  --color-steel-400: #77818d;
+  --color-steel-500: #555e69;
+  --color-steel-700: #2c3239;
+  --color-steel-900: #15181c;
+
+  /* Screen glass and phosphor */
+  --color-glass: #07120b;
+  --color-glass-edge: #020604;
+  --color-phosphor: #9dff6e;
+  --color-phosphor-dim: #3f7a2a;
+  --color-phosphor-ghost: #16301a;
+  --color-amber: #ffb547;
+
+  /* Signal colors for hardware */
+  --color-signal-red: #e0322b;
+  --color-signal-red-dark: #8f1510;
+  --color-signal-green: #34d058;
+  --color-signal-green-dark: #137a2c;
+  --color-signal-amber: #ffad1f;
+
+  /* Typography */
+  --font-lcd: "VT323", ui-monospace, monospace;
+  --font-seg: "DSEG7", "VT323", ui-monospace, monospace;
+  --font-label: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Depth */
+  --shadow-chassis:
+    0 1px 0 0 rgb(255 255 255 / 0.6) inset,
+    0 -2px 0 0 rgb(0 0 0 / 0.12) inset,
+    0 30px 60px -20px rgb(0 0 0 / 0.55),
+    0 12px 24px -8px rgb(0 0 0 / 0.35);
+  --shadow-recess:
+    0 2px 3px 0 rgb(0 0 0 / 0.55) inset,
+    0 -1px 0 0 rgb(255 255 255 / 0.08) inset,
+    0 1px 0 0 rgb(255 255 255 / 0.55);
+  --shadow-raised:
+    0 1px 0 0 rgb(255 255 255 / 0.7) inset,
+    0 -1px 0 0 rgb(0 0 0 / 0.25) inset,
+    0 3px 6px -1px rgb(0 0 0 / 0.35);
+
+  --radius-chassis: 28px;
+  --radius-bezel: 18px;
+
+  --animate-flicker: dl-flicker 6s infinite steps(1);
+  --animate-blink: dl-blink 1s infinite steps(1);
+}
+
+@keyframes dl-flicker {
+  0%, 96%, 100% { opacity: 1; }
+  97% { opacity: 0.86; }
+  98% { opacity: 0.95; }
+}
+@keyframes dl-blink {
+  50% { opacity: 0; }
+}
+
+/* ───────────────────────── 2. Material utilities ───────────────────────── */
+
+/* Injection molded ABS plastic with a soft top light */
+@utility material-putty {
+  background:
+    radial-gradient(120% 80% at 20% 0%, rgb(255 255 255 / 0.55), transparent 60%),
+    linear-gradient(180deg, var(--color-putty-100) 0%, var(--color-putty-200) 55%, var(--color-putty-300) 100%);
+}
+
+/* Brushed aluminium faceplate */
+@utility material-brushed {
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.04) 0 2px, transparent 2px 5px),
+    linear-gradient(180deg, var(--color-steel-50) 0%, var(--color-steel-200) 48%, var(--color-steel-100) 52%, var(--color-steel-300) 100%);
+}
+
+/* Dark anodized metal, for bezels and plates */
+@utility material-anodized {
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--color-steel-500), var(--color-steel-700) 60%, var(--color-steel-900));
+}
+
+/* Chrome ring: conic gradient fakes environment reflections */
+@utility material-chrome {
+  background: conic-gradient(
+    from 210deg,
+    #f8fafc, #8b95a1 12%, #f1f5f9 25%, #5b6470 38%, #e2e8f0 52%,
+    #7c8693 66%, #f8fafc 78%, #6b7480 90%, #f8fafc
+  );
+}
+
+@utility shadow-chassis { box-shadow: var(--shadow-chassis); }
+@utility shadow-recess { box-shadow: var(--shadow-recess); }
+@utility shadow-raised { box-shadow: var(--shadow-raised); }
+
+/* Text pressed into plastic */
+@utility emboss {
+  color: var(--color-putty-500);
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.65), 0 -1px 0 rgb(0 0 0 / 0.15);
+}
+
+/* Silkscreen print on metal */
+@utility silkscreen {
+  font-family: var(--font-label);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-steel-700);
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+/* Phosphor text glow */
+@utility glow-phosphor {
+  color: var(--color-phosphor);
+  text-shadow:
+    0 0 2px rgb(157 255 110 / 0.9),
+    0 0 8px rgb(157 255 110 / 0.55),
+    0 0 18px rgb(157 255 110 / 0.25);
+}
+
+/* ───────────────────────── 3. Hardware components ───────────────────────── */
+
+@layer components {
+  /* Chassis */
+  .dl-chassis {
+    @apply material-putty shadow-chassis relative;
+    border-radius: var(--radius-chassis);
+  }
+  /* Molded parting line inset around the edge */
+  .dl-chassis::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border-radius: calc(var(--radius-chassis) - 8px);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.6),
+      0 -1px 0 rgb(0 0 0 / 0.12) inset;
+    pointer-events: none;
+  }
+
+  /* Faceplate panel screwed onto the chassis */
+  .dl-panel {
+    @apply material-brushed relative;
+    border-radius: 14px;
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.9) inset,
+      0 -1px 0 rgb(0 0 0 / 0.2) inset,
+      0 2px 0 rgb(0 0 0 / 0.08),
+      0 6px 14px -6px rgb(0 0 0 / 0.45);
+  }
+
+  /* Screen: bezel, recessed glass, scanlines, glare */
+  .dl-screen {
+    @apply material-anodized relative;
+    padding: 14px;
+    border-radius: var(--radius-bezel);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.35) inset,
+      0 -2px 4px rgb(0 0 0 / 0.5) inset,
+      0 2px 0 rgb(255 255 255 / 0.6),
+      0 8px 18px -6px rgb(0 0 0 / 0.6);
+  }
+  .dl-screen__glass {
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    border-radius: 10px;
+    background:
+      radial-gradient(120% 90% at 50% 40%, #0d2414 0%, var(--color-glass) 60%, var(--color-glass-edge) 100%);
+    box-shadow:
+      0 0 0 2px #000,
+      0 4px 14px rgb(0 0 0 / 0.9) inset,
+      0 0 40px rgb(157 255 110 / 0.06) inset;
+    animation: var(--animate-flicker);
+  }
+  /* Scanlines */
+  .dl-screen__glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px);
+    pointer-events: none;
+    z-index: 2;
+  }
+  /* Curved glass glare */
+  .dl-screen__glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(160deg, rgb(255 255 255 / 0.1) 0%, rgb(255 255 255 / 0.02) 35%, transparent 36%),
+      radial-gradient(140% 100% at 50% 50%, transparent 60%, rgb(0 0 0 / 0.55) 100%);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .dl-screen__content {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+  }
+
+  /* Seven segment digits with unlit "ghost" segments behind */
+  .dl-seg {
+    position: relative;
+    display: inline-block;
+    font-family: var(--font-seg);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .dl-seg__ghost {
+    color: var(--color-phosphor-ghost);
+  }
+  .dl-seg__lit {
+    @apply glow-phosphor;
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Screw head */
+  .dl-screw {
+    @apply material-chrome;
+    position: relative;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    box-shadow:
+      0 1px 1px rgb(0 0 0 / 0.5),
+      0 0 0 1px rgb(0 0 0 / 0.25);
+  }
+  .dl-screw::before,
+  .dl-screw::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-steel-500);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
+    transform: translate(-50%, -50%) rotate(var(--screw-angle, 35deg));
+  }
+  .dl-screw::after {
+    transform: translate(-50%, -50%) rotate(calc(var(--screw-angle, 35deg) + 90deg));
+  }
+
+  /* Indicator LED */
+  .dl-led {
+    --led: var(--color-signal-green);
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.5), transparent 45%), #2a2f2a;
+    box-shadow: 0 0 0 2px var(--color-steel-700), 0 1px 0 2px rgb(255 255 255 / 0.5);
+    transition: background 120ms, box-shadow 120ms;
+  }
+  .dl-led[data-on="true"] {
+    background: radial-gradient(circle at 35% 30%, #fff 0%, var(--led) 40%, color-mix(in srgb, var(--led) 60%, #000) 100%);
+    box-shadow:
+      0 0 0 2px var(--color-steel-700),
+      0 1px 0 2px rgb(255 255 255 / 0.5),
+      0 0 10px 2px color-mix(in srgb, var(--led) 70%, transparent),
+      0 0 22px 6px color-mix(in srgb, var(--led) 30%, transparent);
+  }
+
+  /* Speaker grille */
+  .dl-grille {
+    border-radius: 12px;
+    background:
+      radial-gradient(circle, #1b1d1f 0 2.2px, transparent 2.6px) 0 0 / 9px 9px,
+      linear-gradient(180deg, var(--color-putty-300), var(--color-putty-200));
+    box-shadow: var(--shadow-recess);
+  }
+
+  /* ── Red toggle switch ──
+     Chrome nut + plate, a red bat lever that flips up (on) or down (off).
+     Perspective is faked with scaleY so it stays crisp at any size. */
+  .dl-toggle {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 64px;
+    height: 96px;
+    border-radius: 12px;
+    cursor: pointer;
+    outline: none;
+    @apply material-anodized;
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.3) inset,
+      0 -1px 0 rgb(0 0 0 / 0.6) inset,
+      0 4px 10px -2px rgb(0 0 0 / 0.5);
+  }
+  .dl-toggle:focus-visible {
+    box-shadow: 0 0 0 3px var(--color-amber), 0 4px 10px -2px rgb(0 0 0 / 0.5);
+  }
+  .dl-toggle__nut {
+    @apply material-chrome;
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    box-shadow: 0 2px 3px rgb(0 0 0 / 0.6), 0 0 0 2px rgb(0 0 0 / 0.35);
+    z-index: 1;
+  }
+  .dl-toggle__nut::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 40% 35%, #555, #0b0b0b 70%);
+  }
+  .dl-toggle__lever {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    width: 16px;
+    height: 40px;
+    margin-left: -8px;
+    border-radius: 8px 8px 4px 4px;
+    transform-origin: 50% 100%;
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.25), transparent 30%, rgb(255 255 255 / 0.35) 45%, transparent 60%, rgb(0 0 0 / 0.3)),
+      linear-gradient(180deg, #ff5a50, var(--color-signal-red) 45%, var(--color-signal-red-dark));
+    box-shadow: 0 6px 8px -2px rgb(0 0 0 / 0.55);
+    z-index: 2;
+    transition: transform 140ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  /* Rounded tip catching the light */
+  .dl-toggle__lever::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: -2px;
+    right: -2px;
+    height: 14px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 40% 30%, #ffb3ad, var(--color-signal-red) 55%, var(--color-signal-red-dark));
+    box-shadow: 0 2px 2px rgb(0 0 0 / 0.4);
+  }
+  .dl-toggle[aria-checked="false"] .dl-toggle__lever {
+    transform: rotate(180deg) scaleY(0.82);
+    filter: brightness(0.82);
+  }
+  .dl-toggle[aria-checked="true"] .dl-toggle__lever {
+    transform: rotate(0deg) scaleY(1);
+  }
+
+  /* ── Green arcade push button ──
+     Chrome bezel ring, domed green cap, physical travel on press. */
+  .dl-button {
+    --cap: var(--color-signal-green);
+    --cap-dark: var(--color-signal-green-dark);
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 9999px;
+    @apply material-chrome;
+    box-shadow:
+      0 0 0 3px rgb(0 0 0 / 0.35),
+      0 6px 14px -2px rgb(0 0 0 / 0.55);
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dl-button:focus-visible {
+    box-shadow: 0 0 0 3px rgb(0 0 0 / 0.35), 0 0 0 6px var(--color-amber), 0 6px 14px -2px rgb(0 0 0 / 0.55);
+  }
+  /* Dark well the cap sits in */
+  .dl-button::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 9999px;
+    background: #0c0e0c;
+    box-shadow: 0 3px 6px rgb(0 0 0 / 0.9) inset;
+  }
+  .dl-button__cap {
+    position: relative;
+    width: 66px;
+    height: 66px;
+    border-radius: 9999px;
+    background:
+      radial-gradient(60% 45% at 38% 28%, rgb(255 255 255 / 0.75), transparent 70%),
+      radial-gradient(circle at 50% 60%, var(--cap) 0%, var(--cap-dark) 78%, color-mix(in srgb, var(--cap-dark) 60%, #000) 100%);
+    box-shadow:
+      0 -3px 6px rgb(0 0 0 / 0.35) inset,
+      0 3px 0 color-mix(in srgb, var(--cap-dark) 70%, #000),
+      0 7px 10px rgb(0 0 0 / 0.6);
+    transform: translateY(-3px);
+    transition: transform 70ms ease-out, box-shadow 70ms ease-out, filter 200ms;
+  }
+  .dl-button:active .dl-button__cap,
+  .dl-button[data-pressed="true"] .dl-button__cap {
+    transform: translateY(1px);
+    box-shadow:
+      0 -2px 5px rgb(0 0 0 / 0.4) inset,
+      0 0 0 color-mix(in srgb, var(--cap-dark) 70%, #000),
+      0 2px 3px rgb(0 0 0 / 0.6);
+  }
+  /* Armed: the cap glows from inside */
+  .dl-button[data-lit="true"] .dl-button__cap {
+    filter: brightness(1.15) saturate(1.2);
+    box-shadow:
+      0 -3px 6px rgb(0 0 0 / 0.25) inset,
+      0 3px 0 color-mix(in srgb, var(--cap-dark) 70%, #000),
+      0 7px 10px rgb(0 0 0 / 0.6),
+      0 0 24px 4px color-mix(in srgb, var(--cap) 55%, transparent);
+  }
+  .dl-button[data-variant="red"] {
+    --cap: var(--color-signal-red);
+    --cap-dark: var(--color-signal-red-dark);
+  }
+  .dl-button[data-variant="amber"] {
+    --cap: var(--color-signal-amber);
+    --cap-dark: #a35f00;
+  }
+  .dl-button:disabled {
+    cursor: not-allowed;
+  }
+  .dl-button:disabled .dl-button__cap {
+    filter: grayscale(0.7) brightness(0.7);
+  }
+
+  /* Rotary knob (time selector in Phase 2) */
+  .dl-knob {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    border-radius: 9999px;
+    background:
+      repeating-conic-gradient(from 0deg, rgb(0 0 0 / 0.35) 0 2deg, transparent 2deg 10deg),
+      radial-gradient(circle at 40% 30%, #4a4f55, #15181c 75%);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.25) inset,
+      0 6px 12px -2px rgb(0 0 0 / 0.6),
+      0 0 0 3px rgb(0 0 0 / 0.3);
+  }
+  .dl-knob__cap {
+    position: absolute;
+    inset: 12px;
+    border-radius: 9999px;
+    @apply material-chrome;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.5);
+  }
+  .dl-knob__mark {
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    width: 3px;
+    height: 14px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: var(--color-amber);
+    box-shadow: 0 0 6px var(--color-amber);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-screen__glass { animation: none; }
+  .dl-toggle__lever,
+  .dl-button__cap { transition: none; }
+}

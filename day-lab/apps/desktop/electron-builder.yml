@@ -1,0 +1,13 @@
+appId: app.daylab.console
+productName: Day Lab
+directories:
+  output: release
+files:
+  - out/**
+mac:
+  category: public.app-category.productivity
+  target: dmg
+win:
+  target: nsis
+linux:
+  target: AppImage
