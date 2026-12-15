@@ -16,3 +16,11 @@ body,
 /* Frameless window: the chassis header is the drag handle. */
 .drag { -webkit-app-region: drag; }
 .no-drag { -webkit-app-region: no-drag; }
+
+/* Outside Electron (browser, mobile shell) the console sits on a workbench. */
+html:not(.is-electron) {
+  background-color: #222b35;
+  background-image: radial-gradient(90% 70% at 50% 0%, #46586c 0%, transparent 70%);
+  background-repeat: no-repeat;
+  min-height: 100%;
+}

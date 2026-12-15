@@ -20,8 +20,8 @@ export function App() {
   const [armed, setArmed] = useState(false);
 
   return (
-    <div className="grid h-full place-items-center p-6">
-      <Chassis className="flex h-full max-h-[660px] w-full max-w-[1080px] flex-col gap-5 p-7">
+    <div className="grid min-h-full place-items-center p-3 sm:p-6">
+      <Chassis className="flex w-full max-w-[1080px] flex-col gap-5 p-5 sm:p-7 lg:h-full lg:max-h-[660px]">
         {/* Header: drag handle, brand plate, window controls */}
         <header className="drag flex items-center justify-between px-3">
           <div className="flex items-center gap-3">
@@ -29,8 +29,9 @@ export function App() {
             <h1 className="emboss font-label text-xl font-bold uppercase tracking-[0.35em]">
               Day&nbsp;Lab
             </h1>
-            <span className="emboss font-label text-[10px] tracking-[0.3em]">MODEL DL‑1 · FOCUS CONSOLE</span>
+            <span className="emboss hidden font-label text-[10px] tracking-[0.3em] sm:inline">MODEL DL‑1 · FOCUS CONSOLE</span>
           </div>
+          {window.daylab && (
           <div className="no-drag flex items-center gap-2">
             <button
               aria-label="Minimize"
@@ -43,11 +44,12 @@ export function App() {
               className="h-4 w-4 rounded-full bg-signal-red shadow-raised"
             />
           </div>
+          )}
         </header>
 
         {/* Twin screens */}
-        <div className="grid min-h-0 flex-1 grid-cols-[1.1fr_1fr] gap-5">
-          <Screen className="min-h-0">
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-[1.1fr_1fr]">
+          <Screen className="min-h-[300px] lg:min-h-0">
             <div className={`flex h-full flex-col justify-between p-6 transition-opacity ${power ? "" : "opacity-0"}`}>
               <div className="flex items-center justify-between font-lcd text-xl text-phosphor-dim">
                 <span>&gt; TASK_</span>
@@ -57,7 +59,7 @@ export function App() {
                 Write chapter 4 notes<span className="animate-blink">█</span>
               </p>
               <div className="text-center">
-                <SegmentDisplay value="25:00" className="text-7xl" />
+                <SegmentDisplay value="25:00" className="text-5xl sm:text-7xl" />
               </div>
               <div className="flex justify-between font-lcd text-lg text-phosphor-dim">
                 <span>MODE: FOCUS</span>
@@ -66,7 +68,7 @@ export function App() {
             </div>
           </Screen>
 
-          <Screen className="min-h-0">
+          <Screen className="min-h-[260px] lg:min-h-0">
             <div className={`flex h-full flex-col items-center justify-center gap-3 p-6 text-center transition-opacity ${power ? "" : "opacity-0"}`}>
               <span className="font-lcd text-lg text-phosphor-dim">SPECIMEN BAY</span>
               <span className="glow-phosphor font-lcd text-2xl">[ lab crew offline ]</span>
@@ -76,7 +78,7 @@ export function App() {
         </div>
 
         {/* Control deck */}
-        <Panel className="flex items-center justify-between gap-6 px-10 py-6">
+        <Panel className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6 px-6 py-8 sm:px-10 lg:justify-between lg:py-6">
           <ToggleSwitch
             checked={power}
             onChange={(on) => {
